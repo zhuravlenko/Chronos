@@ -184,4 +184,4 @@ chronos/
 
 - An event lasting several days is shown on each of its days with the same time range, and editing it from the second day onwards shifts its dates.
 - Browser notifications work only while the calendar page is open.
-- The holidays calendar supports a fixed list of regions (that are listed in the registration form).
+- The holidays calendar supports a fixed list of regions (that are listed in the registration form)..
