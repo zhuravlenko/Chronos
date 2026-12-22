@@ -1,4 +1,4 @@
-Joint project with zhuravlenko, w76561198842663703v17
+Joint project: Alexey205, zhuravlenko, w76561198842663703v17
 
 # Chronos
 
