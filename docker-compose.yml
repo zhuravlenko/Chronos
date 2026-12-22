@@ -1,0 +1,79 @@
+name: chronos
+
+services:
+  api:
+    container_name: chronos-backend
+    image: chronos-back:dev
+    build:
+      context: ./backend
+    init: true
+    stop_grace_period: 10s
+    ports:
+      - "${BACK_PORT:-8000}:${PORT:-8000}"
+    restart: unless-stopped
+    env_file: ".env"
+    volumes:
+      - ./backend/uploads:/app/uploads
+    depends_on:
+      mongo-db:
+        condition: service_healthy
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./backend/src
+          target: /app/src
+        - action: rebuild
+          path: ./backend/package.json
+
+  frontend:
+    container_name: chronos-frontend
+    image: chronos-web:dev
+    build:
+      context: ./frontend
+    init: true
+    stdin_open: true
+    ports:
+      - "${FRONT_PORT:-5173}:5173" 
+    environment:
+      # where Vite proxies /api requests to (backend service inside the Docker network)
+      API_URL: "http://api:${PORT:-8000}"
+    restart: unless-stopped
+    depends_on:
+      - api
+    develop:
+      watch:
+        - action: sync
+          path: ./frontend/src
+          target: /app/src
+        - action: sync
+          path: ./frontend/public
+          target: /app/public
+        - action: sync
+          path: ./frontend/index.html
+          target: /app/index.html
+        - action: rebuild
+          path: ./frontend/package.json
+        - action: rebuild
+          path: ./frontend/vite.config.js
+
+
+  mongo-db:
+    container_name: chronos-mongo
+    image: mongo:8
+    ports:
+      - "27017:27017"
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 10s
+      retries: 15
+      start_period: 10s
+
+volumes:
+  mongo_data:
