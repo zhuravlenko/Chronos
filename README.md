@@ -1,3 +1,5 @@
+Joint project with zhuravlenko, w76561198842663703v17
+
 # Chronos
 
 Chronos is a time planner: a calendar service for arrangements, reminders and tasks. Every user gets a main calendar, can create more calendars, share them with other people and invite friends to single events by email. A built-in calendar shows national holidays of the user's region, and Chronos sends email and browser notifications before events start.
